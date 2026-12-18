@@ -3,6 +3,8 @@
 **Intelligent Multi-Level Biometric Access Control and Intrusion Prevention System**
 
 Embedded firmware for an **LPC2148 (ARM7TDMI)** door-access controller. A user must pass three stages — **User ID → Password → Fingerprint** — before the door motor opens. Every event is time-stamped and streamed to a PC terminal.
+![Uploading image.png…]()
+
 
 ## Features
 
