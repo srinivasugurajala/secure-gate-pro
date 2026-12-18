@@ -1,3 +1,4 @@
+
 #include "admin.h"
 #include "board_config.h"
 #include "lcd.h"
@@ -14,6 +15,16 @@
 
 s8 admin_password[PASS_LEN] = "1234";
 
+/*
+ * FUNCTION: Msg()
+ * INPUT:
+ *   l1  - First LCD line message
+ *   l2  - Second LCD line message
+ *   ms  - Delay in milliseconds
+ * OUTPUT:
+ *   Displays messages on LCD.
+ */
+
 static void Msg(cs8 *l1, cs8 *l2, u32 ms)
 {
     LCD_Clear();
@@ -22,6 +33,18 @@ static void Msg(cs8 *l1, cs8 *l2, u32 ms)
     delay_ms(ms);
 }
 
+/*
+ * FUNCTION: Ask_New_Password()
+ * INPUT:
+ *   New password
+ *   Confirm new password
+ * EXAMPLE:
+ *   Enter New Pass: 5678
+ *   Confirm Pass:   5678
+ * OUTPUT:
+ *   Returns 1 if passwords match.
+ *   Returns 0 if password is invalid or mismatched.
+ */
 
 static u8 Ask_New_Password(s8 *out)
 {
@@ -38,6 +61,34 @@ static u8 Ask_New_Password(s8 *out)
     strcpy(out, p1);
     return 1;
 }
+
+/*
+ * FUNCTION: Edit_Password()
+ * INPUT:
+ *   Enter User ID: 0 (Admin) or registered User ID.
+ *   Enter Current Password.
+ *   Enter New Password.
+ *   Confirm New Password.
+ *
+ * EXAMPLE 1 - ADMIN:
+ *   ID: 0
+ *   Current Password: 1234
+ *   New Password: 5678
+ *   Confirm Password: 5678
+ *   OUTPUT: PASS CHANGED!
+ *
+ * EXAMPLE 2 - USER:
+ *   ID: 101
+ *   Current Password: 1111
+ *   New Password: 2222
+ *   Confirm Password: 2222
+ *   OUTPUT: PASS CHANGED!
+ *
+ * INVALID INPUT:
+ *   Wrong password -> WRONG PASSWORD!
+ *   Unknown ID     -> USER NOT FOUND
+ *   Mismatch       -> MISMATCH! ABORT
+ */
 
 void Edit_Password(void)
 {
@@ -76,8 +127,24 @@ void Edit_Password(void)
     Log_Event(log_msg);
 }
 
-/* Two-scan enrolment: image -> CharBuffer1, lift finger, image -> CharBuffer2,
- * merge (RegModel), store at fp_id. 1 = success. */
+/*
+ * FUNCTION: Enroll_Fingerprint()
+ * INPUT:
+ *   Place registered finger on R305 sensor.
+ *   Remove finger when requested.
+ *   Place the same finger again.
+ *
+ * PROCESS:
+ *   First scan  -> CharBuffer1
+ *   Second scan -> CharBuffer2
+ *   RegModel    -> Generate fingerprint template
+ *   Store       -> Save template using fp_id
+ *
+ * OUTPUT:
+ *   Success: Fingerprint enrolled.
+ *   Failure: ENROLL FAILED / FINGERS DIFFER
+ */
+
 static u8 Enroll_Fingerprint(u8 fp_id)
 {
     u8 c;
@@ -101,7 +168,17 @@ fail:
     return 0;
 }
 
-/* Ask for a User ID and load that user. Returns the slot, or -1 if cancelled / not found. */
+/*
+ * FUNCTION: Pick_User()
+ * INPUT:
+ *   Enter registered User ID.
+ * EXAMPLE:
+ *   User ID: 101
+ * OUTPUT:
+ *   Loads user details from EEPROM.
+ *   Returns slot number or -1 if invalid.
+ */
+
 static s32 Pick_User(UserRecord *user, s8 *id)
 {
     s32 slot;
@@ -114,6 +191,28 @@ static s32 Pick_User(UserRecord *user, s8 *id)
     return slot;
 }
 
+/*
+ * FUNCTION: Edit_Fingerprint()
+ * INPUT:
+ *   1 - Enroll fingerprint
+ *   2 - Delete fingerprint
+ *   3 - Delete all fingerprints
+ *
+ * EXAMPLE:
+ *   Select: 1
+ *   User ID: 101
+ *   Place finger twice when prompted.
+ *
+ * OUTPUT:
+ *   FP ENROLLED!
+ *   FP DELETED!
+ *   ALL FP DELETED
+ *
+ * DELETE ALL:
+ *   # = YES
+ *   * = NO
+ */
+
 void Edit_Fingerprint(void)
 {
     s8 key, id[ID_LEN], log_msg[50];
@@ -125,7 +224,7 @@ void Edit_Fingerprint(void)
     StrLCD("FINGERPRINT");
     key = (s8)KeyScan();
 
-    if (key == '3') {                                /* delete every fingerprint in the module */
+    if (key == '3') {
         Msg("DELETE ALL FP?", "# YES  * NO", 0);
         if (KeyScan() != '#') { Msg("CANCELLED", 0, 1500); return; }
         if (R305_EmptyLibrary() == R305_OK) {
@@ -138,7 +237,7 @@ void Edit_Fingerprint(void)
     }
 
     if (key != '1' && key != '2') return;
-    if (Pick_User(&user, id) == -1) return;          /* the user's own template ID is used */
+    if (Pick_User(&user, id) == -1) return;
 
     if (key == '1') {
         if (Enroll_Fingerprint(user.fp_id)) {
@@ -156,6 +255,24 @@ void Edit_Fingerprint(void)
         }
     }
 }
+
+/*
+ * FUNCTION: Add_User()
+ * INPUT:
+ *   Enter New ID: 101
+ *   Enter Password: 1111
+ *   Confirm Password: 1111
+ *   Place finger twice when prompted.
+ *
+ * OUTPUT:
+ *   USER ADDED!
+ *
+ * INVALID INPUT:
+ *   Existing ID -> USER ID EXISTS
+ *   Short password -> TOO SHORT!
+ *   Password mismatch -> PASS MISMATCH
+ *   Full memory -> MEMORY FULL!
+ */
 
 void Add_User(void)
 {
@@ -187,7 +304,7 @@ void Add_User(void)
     if (!Get_Input(cpass, PASS_LEN, '*')) return;
     if (strcmp(pass, cpass) != 0) { Msg("PASS MISMATCH", 0, 1500); return; }
 
-    if (!Enroll_Fingerprint(fp_id)) return;      /* nothing is saved unless the finger is stored */
+    if (!Enroll_Fingerprint(fp_id)) return;
 
     memset(&user, 0, sizeof(user));
     strcpy(user.user_id, id);
@@ -201,6 +318,17 @@ void Add_User(void)
     sprintf(log_msg, "USER %s - NEW USER ADDED", id);        Log_Event(log_msg);
     sprintf(log_msg, "USER %s - FINGERPRINT ENROLLED", id);  Log_Event(log_msg);
 }
+
+/*
+ * FUNCTION: Delete_User()
+ * INPUT:
+ *   Enter registered User ID: 101
+ *   # = Confirm deletion
+ *   * = Cancel
+ *
+ * OUTPUT:
+ *   USER DELETED SUCCESSFULLY
+ */
 
 void Delete_User(void)
 {
@@ -231,6 +359,19 @@ void Delete_User(void)
     }
 }
 
+/*
+ * FUNCTION: Unlock_User()
+ * INPUT:
+ *   Enter locked User ID: 101
+ *
+ * OUTPUT:
+ *   ACCOUNT UNLOCKED
+ *
+ * INVALID INPUT:
+ *   Unknown ID -> USER NOT FOUND
+ *   Unlocked account -> NOT LOCKED
+ */
+
 void Unlock_User(void)
 {
     s8 id[ID_LEN], log_msg[50];
@@ -253,6 +394,15 @@ void Unlock_User(void)
     Log_Event(log_msg);
 }
 
+/*
+ * FUNCTION: Days_In_Month()
+ * INPUT:
+ *   Month and year.
+ * OUTPUT:
+ *   Number of days in the given month.
+ *   Checks leap year for February.
+ */
+
 static u8 Days_In_Month(u8 mm, u16 yyyy)
 {
     static const u8 dim[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -261,6 +411,23 @@ static u8 Days_In_Month(u8 mm, u16 yyyy)
 }
 
 #define D2(p) ((u8)(((p)[0] - '0') * 10 + ((p)[1] - '0')))
+
+/*
+ * FUNCTION: Set_Clock()
+ * INPUT:
+ *   Time: HHMMSS
+ *   Example: 143025 (02:30:25 PM)
+ *
+ *   Date: DDMMYY
+ *   Example: 181226 (18-12-2026)
+ *
+ * OUTPUT:
+ *   CLOCK SET
+ *
+ * INVALID INPUT:
+ *   Invalid time -> INVALID TIME
+ *   Invalid date -> INVALID DATE
+ */
 
 void Set_Clock(void)
 {
@@ -289,11 +456,21 @@ void Set_Clock(void)
     Log_Event(log_msg);
 }
 
+/*
+ * FUNCTION: System_Lockdown()
+ * INPUT:
+ *   Lockdown duration in seconds.
+ *   Example: 30
+ * OUTPUT:
+ *   Door remains locked.
+ *   LCD displays remaining seconds.
+ */
+
 void System_Lockdown(u32 seconds)
 {
     u32 s;
     Log_Event("SYSTEM LOCKDOWN - REPEATED UNAUTHORIZED ATTEMPTS");
-    Door_Deny();                                  /* reverse = door held closed / locked */
+    Door_Deny();
     for (s = seconds; s > 0; s--) {
         LCD_Clear();
         StrLCD("SYSTEM LOCKED");
@@ -305,6 +482,31 @@ void System_Lockdown(u32 seconds)
     }
     Log_Event("SYSTEM LOCKDOWN ENDED");
 }
+
+/*
+ * FUNCTION: Admin_Menu()
+ *
+ * INPUT:
+ *   Admin PIN: 1234 (default password)
+ *
+ * MENU OPTIONS:
+ *   1 - Change Password
+ *   2 - Edit Fingerprint
+ *   3 - Add User
+ *   4 - Delete User
+ *   5 - Exit
+ *   A - Unlock User
+ *   B - View Logs
+ *   C - Set Clock
+ *
+ * WRONG PIN:
+ *   Maximum attempts = MAX_ATTEMPTS
+ *   After maximum attempts -> SYSTEM LOCKDOWN
+ *
+ * OUTPUT:
+ *   ADMIN LOGIN SUCCESSFUL
+ *   ADMIN LOGOUT
+ */
 
 void Admin_Menu(void)
 {
