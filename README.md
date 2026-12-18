@@ -46,18 +46,7 @@ flowchart LR
     L293D --> MOTOR
 ```
 
-### Pin Table
 
-| Module | LPC2148 Pins | Work |
-| :--- | :--- | :--- |
-| R305 Fingerprint | P0.8, P0.9 | Fingerprint scan |
-| MAX232 to PC | P0.0, P0.1 | Send log to PC |
-| EEPROM | P0.2, P0.3 | Store ID & Password |
-| L293D + DC Motor | P0.4, P0.5, P0.7 | Open / Close door |
-| Door Switch | P0.6 | Check door closed |
-| LCD 16x2 | P0.12, P0.13, P1.24-P1.31 | Show message |
-| Keypad 4x4 | P1.16-P1.23 | Enter ID & Password |
-| Admin Switch | P0.16 | Open Admin Mode |
 
 ## Features
 
