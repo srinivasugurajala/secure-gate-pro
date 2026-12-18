@@ -15,7 +15,49 @@ flowchart LR
     LPC --> L293D[L293D Driver] --> MOTOR[DC Motor - Door]
     LPC --> MAX[MAX232] --> PC[PC Log]
 ```
+## Pin Connections Diagram
 
+```mermaid
+flowchart LR
+    subgraph LEFT[" "]
+        R305["R305 Fingerprint<br/>UART1"]
+        PC["PC via MAX232<br/>UART0 Log"]
+        EEPROM["AT24C256 EEPROM<br/>I2C"]
+        ADMIN["Admin Switch<br/>EINT0"]
+    end
+
+    LPC["<b>LPC2148</b><br/>ARM7 Microcontroller"]
+
+    subgraph RIGHT[" "]
+        LCD["16x2 LCD"]
+        KP["4x4 Keypad"]
+        L293D["L293D Driver"]
+        MOTOR["DC Motor<br/>Door"]
+    end
+
+    R305 -- "P0.8 TX / P0.9 RX" --> LPC
+    PC -- "P0.0 TX / P0.1 RX" --> LPC
+    EEPROM -- "P0.2 SCL / P0.3 SDA" --> LPC
+    ADMIN -- "P0.16" --> LPC
+
+    LPC -- "RS P0.12 / EN P0.13<br/>D0-D7 P1.24-P1.31" --> LCD
+    LPC -- "Rows P1.16-P1.19<br/>Cols P1.20-P1.23" --> KP
+    LPC -- "IN1 P0.4 / IN2 P0.5<br/>EN P0.7" --> L293D
+    L293D --> MOTOR
+```
+
+### Pin Table
+
+| Module | LPC2148 Pins | Work |
+| :--- | :--- | :--- |
+| R305 Fingerprint | P0.8, P0.9 | Fingerprint scan |
+| MAX232 to PC | P0.0, P0.1 | Send log to PC |
+| EEPROM | P0.2, P0.3 | Store ID & Password |
+| L293D + DC Motor | P0.4, P0.5, P0.7 | Open / Close door |
+| Door Switch | P0.6 | Check door closed |
+| LCD 16x2 | P0.12, P0.13, P1.24-P1.31 | Show message |
+| Keypad 4x4 | P1.16-P1.23 | Enter ID & Password |
+| Admin Switch | P0.16 | Open Admin Mode |
 
 ## Features
 
