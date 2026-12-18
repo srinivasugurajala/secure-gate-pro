@@ -3,34 +3,7 @@
 **Intelligent Multi-Level Biometric Access Control and Intrusion Prevention System**
 
 Embedded firmware for an **LPC2148 (ARM7TDMI)** door-access controller. A user must pass three stages — **User ID → Password → Fingerprint** — before the door motor opens. Every event is time-stamped and streamed to a PC terminal.
-```mermaid
-flowchart LR
-    subgraph INPUT["Input Side"]
-        KP["4x4 Matrix Keypad<br/>User ID & Password"]
-        R305["R305 Fingerprint Module<br/>UART1"]
-        EINT["EINT0 Admin Switch<br/>P0.16"]
-        EEPROM["AT24C256 EEPROM<br/>I2C - User Data"]
-    end
 
-    LPC["<b>LPC2148</b><br/>ARM7 Microcontroller<br/>Main Controller"]
-
-    subgraph OUTPUT["Output Side"]
-        LCD["16x2 LCD Display<br/>Status & Instructions"]
-        L293D["L293D Motor Driver"]
-        MOTOR["DC Motor<br/>Door Open / Close"]
-        MAX["MAX232<br/>TTL to RS-232"]
-        PC["PC<br/>Access Log - UART0"]
-    end
-
-    KP --> LPC
-    R305 --> LPC
-    EINT --> LPC
-    EEPROM <--> LPC
-
-    LPC --> LCD
-    LPC --> L293D --> MOTOR
-    LPC --> MAX --> PC
-```
 
 
 ## Features
