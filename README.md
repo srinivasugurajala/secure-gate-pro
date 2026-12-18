@@ -15,27 +15,7 @@ flowchart LR
     LPC --> L293D[L293D Driver] --> MOTOR[DC Motor - Door]
     LPC --> MAX[MAX232] --> PC[PC Log]
 ```
-## Hardware Board Diagram
 
-```mermaid
-flowchart TD
-    subgraph BOARD["Vector ARM7 Board - LPC2148"]
-        PWR["Power Supply<br/>USB ON/OFF 5V/3.3V"]
-        ISP["ISP / RST"]
-        AH["Active High<br/>LED1-LED4 SW1-SW4"]
-        AL["Active Low<br/>LED5-LED8 SW5-SW8"]
-        LCD["16x2 LCD<br/>RS P0.12 EN P0.13<br/>D0-D7 P1.24-P1.31"]
-        MAX["MAX232<br/>UART1 R305<br/>UART0 PC Log"]
-        LPC["<b>LPC2148 ARM7</b><br/>Main Controller"]
-        SEG["7 Segment / Buzzer / ADC"]
-        KP["4x4 Keypad<br/>P1.16-P1.23"]
-    end
-    PWR --- LPC
-    LCD --- LPC
-    MAX --- LPC
-    KP --- LPC
-```
-1
 
 ## Features
 
