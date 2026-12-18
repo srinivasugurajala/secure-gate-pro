@@ -15,21 +15,68 @@ flowchart LR
     LPC --> L293D[L293D Driver] --> MOTOR[DC Motor - Door]
     LPC --> MAX[MAX232] --> PC[PC Log]
 ```
-## Pin Diagram / Pin Connections
+## Hardware Board Diagram
 
-| Module | Pin Name | LPC2148 Pin | Purpose |
-| :--- | :--- | :--- | :--- |
-| **R305 Fingerprint** | TXD / RXD | P0.8 / P0.9 | UART1 Communication |
-| **PC Log (MAX232)** | TXD / RXD | P0.0 / P0.1 | UART0 Communication |
-| **EEPROM AT24C256** | SCL / SDA | P0.2 / P0.3 | I2C Communication |
-| **L293D Motor Driver** | IN1 / IN2 | P0.4 / P0.5 | Motor Direction |
-| **L293D Motor Driver** | ENABLE | P0.7 | Motor ON/OFF |
-| **Door Switch** | Input | P0.6 | Door Closed Detection |
-| **LCD 16x2** | RS / EN | P0.12 / P0.13 | LCD Control |
-| **LCD 16x2** | D0 - D7 | P1.24 - P1.31 | LCD Data (8-bit) |
-| **Keypad 4x4** | Rows R1-R4 | P1.16 - P1.19 | Keypad Rows |
-| **Keypad 4x4** | Columns C1-C4 | P1.20 - P1.23 | Keypad Columns |
-| **Admin Switch** | EINT0 | P0.16 | Admin Mode Interrupt |
+```mermaid
+flowchart TD
+    subgraph BOARD["Vector ARM7 Board - LPC2148"]
+        PWR["Power Supply<br/>USB ON/OFF 5V/3.3V"]
+        ISP["ISP / RST"]
+        AH["Active High<br/>LED1-LED4 SW1-SW4"]
+        AL["Active Low<br/>LED5-LED8 SW5-SW8"]
+        LCD["16x2 LCD<br/>RS P0.12 EN P0.13<br/>D0-D7 P1.24-P1.31"]
+        MAX["MAX232<br/>UART1 R305<br/>UART0 PC Log"]
+        LPC["<b>LPC2148 ARM7</b><br/>Main Controller"]
+        SEG["7 Segment / Buzzer / ADC"]
+        KP["4x4 Keypad<br/>P1.16-P1.23"]
+    end
+    PWR --- LPC
+    LCD --- LPC
+    MAX --- LPC
+    KP --- LPC
+```
+
+## Chip Port Connections
+
+### Left Port - Top P0.31 to Bottom P0.16
+| Pin | Connection |
+| :--- | :--- |
+| P0.31 - P0.17 | Not Used |
+| **P0.16** | **EINT0 Admin Switch** |
+
+### Right Port - Top P0.15 to Bottom P0.0
+| Pin | Connection |
+| :--- | :--- |
+| P0.15, P0.14, P0.11, P0.10 | Not Used |
+| **P0.13** | **LCD EN** |
+| **P0.12** | **LCD RS** |
+| **P0.9** | **UART1 RX - R305 Fingerprint** |
+| **P0.8** | **UART1 TX - R305 Fingerprint** |
+| **P0.7** | **L293D ENABLE** |
+| **P0.6** | **Door Switch** |
+| **P0.5** | **L293D IN2 - DC Motor** |
+| **P0.4** | **L293D IN1 - DC Motor** |
+| **P0.3** | **I2C SDA - EEPROM AT24C256** |
+| **P0.2** | **I2C SCL - EEPROM AT24C256** |
+| **P0.1** | **UART0 RX - MAX232 PC Log** |
+| **P0.0** | **UART0 TX - MAX232 PC Log** |
+
+### Bottom Port - Left P1.16 to Right P1.31
+| Pin | Connection |
+| :--- | :--- |
+| **P1.16 - P1.19** | **Keypad Rows** |
+| **P1.20 - P1.23** | **Keypad Columns** |
+| **P1.24 - P1.31** | **LCD Data D0-D7** |
+
+## External Connections
+
+```mermaid
+flowchart LR
+    R305["R305 Fingerprint<br/>UART1 P0.8/P0.9"] --> LPC["LPC2148"]
+    EEPROM["EEPROM AT24C256<br/>I2C P0.2/P0.3"] <--> LPC
+    LPC --> L293D["L293D Driver<br/>P0.4/P0.5/P0.7"] --> MOTOR["DC Motor Door"]
+    LPC --> MAX["MAX232<br/>UART0 P0.0/P0.1"] --> PC["PC Access Log"]
+```
 
 
 ## Features
