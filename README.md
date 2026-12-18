@@ -36,47 +36,61 @@ flowchart TD
     KP --- LPC
 ```
 
-## Chip Port Connections
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, Rectangle, Circle
 
-### Left Port - Top P0.31 to Bottom P0.16
-| Pin | Connection |
-| :--- | :--- |
-| P0.31 - P0.17 | Not Used |
-| **P0.16** | **EINT0 Admin Switch** |
+fig, ax = plt.subplots(figsize=(17, 12))
+ax.set_xlim(0, 17); ax.set_ylim(0, 12); ax.axis('off')
+ax.text(8.5, 11.7, 'LPC2148 Chip Ports - Pin by Pin Connections',
+        ha='center', fontsize=17, weight='bold', color='#064e2b')
 
-### Right Port - Top P0.15 to Bottom P0.0
-| Pin | Connection |
-| :--- | :--- |
-| P0.15, P0.14, P0.11, P0.10 | Not Used |
-| **P0.13** | **LCD EN** |
-| **P0.12** | **LCD RS** |
-| **P0.9** | **UART1 RX - R305 Fingerprint** |
-| **P0.8** | **UART1 TX - R305 Fingerprint** |
-| **P0.7** | **L293D ENABLE** |
-| **P0.6** | **Door Switch** |
-| **P0.5** | **L293D IN2 - DC Motor** |
-| **P0.4** | **L293D IN1 - DC Motor** |
-| **P0.3** | **I2C SDA - EEPROM AT24C256** |
-| **P0.2** | **I2C SCL - EEPROM AT24C256** |
-| **P0.1** | **UART0 RX - MAX232 PC Log** |
-| **P0.0** | **UART0 TX - MAX232 PC Log** |
+# Board
+ax.add_patch(FancyBboxPatch((5.2,2.2),6.6,8.6,
+             boxstyle="round,pad=0.1", fc='#07933f', ec='#064e2b', lw=3))
 
-### Bottom Port - Left P1.16 to Right P1.31
-| Pin | Connection |
-| :--- | :--- |
-| **P1.16 - P1.19** | **Keypad Rows** |
-| **P1.20 - P1.23** | **Keypad Columns** |
-| **P1.24 - P1.31** | **LCD Data D0-D7** |
+# Chip
+ax.add_patch(Rectangle((7.6,5.4),1.8,1.8, fc='#222', ec='white', lw=2))
+ax.text(8.5,6.65,'LPC2148',ha='center',color='white',fontsize=13,weight='bold')
+ax.text(8.5,6.15,'ARM7',ha='center',color='white',fontsize=10)
 
-## External Connections
+# Left Port P0.31 to P0.16
+for i, pin in enumerate(range(31,15,-1)):
+    y = 10.2 - i*0.48
+    ax.add_patch(Rectangle((6.55,y-0.11),0.35,0.22,fc='black',ec='white'))
+    ax.text(6.35,y,f'P0.{pin}',ha='right',va='center',
+            fontsize=8,color='yellow',weight='bold')
+    conn = 'EINT0 Admin Switch' if pin==16 else '- Not Used -'
+    ax.text(5.0,y,conn,ha='right',va='center',fontsize=8,
+            color='#c0392b' if pin==16 else '#555')
 
-```mermaid
-flowchart LR
-    R305["R305 Fingerprint<br/>UART1 P0.8/P0.9"] --> LPC["LPC2148"]
-    EEPROM["EEPROM AT24C256<br/>I2C P0.2/P0.3"] <--> LPC
-    LPC --> L293D["L293D Driver<br/>P0.4/P0.5/P0.7"] --> MOTOR["DC Motor Door"]
-    LPC --> MAX["MAX232<br/>UART0 P0.0/P0.1"] --> PC["PC Access Log"]
-```
+# Right Port P0.15 to P0.0
+right = {0:'UART0 TX -> PC Log',1:'UART0 RX <- PC',2:'I2C SCL -> EEPROM',
+3:'I2C SDA -> EEPROM',4:'L293D IN1 Motor',5:'L293D IN2 Motor',
+6:'Door Switch',7:'L293D ENABLE',8:'UART1 TX -> R305',
+9:'UART1 RX <- R305',12:'LCD RS',13:'LCD EN'}
+for i, pin in enumerate(range(15,-1,-1)):
+    y = 10.2 - i*0.48
+    ax.add_patch(Rectangle((10.1,y-0.11),0.35,0.22,fc='black',ec='white'))
+    ax.text(10.65,y,f'P0.{pin}',ha='left',va='center',
+            fontsize=8,color='yellow',weight='bold')
+    ax.text(11.65,y,right.get(pin,'- Not Used -'),
+            ha='left',va='center',fontsize=8.5,
+            color='#c0392b' if pin in right else '#555')
+
+# Bottom Port P1.16 to P1.31
+bottom = ['Keypad Row1','Row2','Row3','Row4','Keypad Col1','Col2','Col3','Col4',
+          'LCD D0','D1','D2','D3','D4','D5','D6','D7']
+for i, pin in enumerate(range(16,32)):
+    x = 5.7 + i*0.37
+    ax.add_patch(Rectangle((x-0.11,2.35),0.22,0.35,fc='black',ec='white'))
+    ax.text(x,2.05,f'P1.{pin}',ha='center',va='top',fontsize=7,
+            weight='bold',color='#064e2b',rotation=90)
+    ax.text(x,1.15,bottom[i],ha='center',va='top',fontsize=7,
+            color='#c0392b',rotation=90)
+
+plt.tight_layout()
+plt.savefig('chip_port_connections.png', dpi=300, bbox_inches='tight')
+print('Image created: chip_port_connections.png')
 
 
 ## Features
