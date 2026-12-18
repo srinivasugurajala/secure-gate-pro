@@ -40,6 +40,25 @@ flowchart LR
 | L293D + DC motor | Door actuator |
 | MAX232 | PC serial log |
 | Push switch on EINT0 | Admin menu request |
+## Flowchart
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Enter User ID<br/>4x4 Keypad]
+    B --> C{Verify User ID<br/>in EEPROM?}
+    C -- No --> D[Access Denied<br/>LCD Error Message]
+    C -- Yes --> E[Enter Password]
+    E --> F{Verify Password?}
+    F -- No --> D
+    F -- Yes --> G[Scan Fingerprint<br/>R305 Module]
+    G --> H{Verify Fingerprint?}
+    H -- No --> D
+    H -- Yes --> I[Access Granted]
+    I --> J[L293D Motor Driver<br/>Door Open]
+    J --> K[Send Access Log to PC<br/>MAX232 - UART0]
+    K --> L([End])
+    D --> L
+```
 
 ### Pin map (all defined in `src/board_config.h`)
 
